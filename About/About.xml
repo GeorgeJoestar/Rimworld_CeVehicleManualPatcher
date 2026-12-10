@@ -13,7 +13,9 @@
     your own patch mod.
 
     Fork of CE Manual Patcher by olkip9-XL (LotusLand on Steam), GPLv3.
+    Source: https://github.com/GeorgeJoestar/Rimworld_CeArmorManualPatcher
   </description>
+  <url>https://github.com/GeorgeJoestar/Rimworld_CeArmorManualPatcher</url>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
     <li>SmashPhil.VehicleFramework</li>

@@ -59,7 +59,9 @@ namespace VehicleCeArmorManualPatcher.Misc
 
     internal static class ProjectileFields
     {
-        private const BindingFlags FieldFlags = BindingFlags.Public | BindingFlags.Instance;
+        // Public + NonPublic：armorPenetrationBase / damageAmountBase 在原版
+        // Verse.ProjectileProperties 里是 private 字段，只查 public 会漏掉它们
+        private const BindingFlags FieldFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
         // 原版弹丸：CE 只通过 DamageInfo.armorPenetrationInt 读取 armorPenetrationBase
         private static readonly string[] VanillaFieldNames =
@@ -117,7 +119,7 @@ namespace VehicleCeArmorManualPatcher.Misc
 
             foreach (string name in names)
             {
-                FieldInfo field = propsType.GetField(name, FieldFlags);
+                FieldInfo field = FindField(propsType, name);
                 if (field == null)
                 {
                     continue;
@@ -134,6 +136,23 @@ namespace VehicleCeArmorManualPatcher.Misc
 
             cache[propsType] = list;
             return list;
+        }
+
+        /// <summary>
+        /// 沿继承链查找字段：GetField 不会返回基类的 private 字段，而 CE 弹丸的
+        /// damageAmountBase 就继承自原版基类。
+        /// </summary>
+        private static FieldInfo FindField(Type type, string name)
+        {
+            for (Type t = type; t != null && t != typeof(object); t = t.BaseType)
+            {
+                FieldInfo field = t.GetField(name, FieldFlags);
+                if (field != null)
+                {
+                    return field;
+                }
+            }
+            return null;
         }
 
         public static ProjectileField Find(ThingDef def, string name)

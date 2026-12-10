@@ -9,6 +9,7 @@ namespace VehicleCeArmorManualPatcher
     public class ModSetting_VehicleCeArmorManualPatcher : ModSettings
     {
         internal VehicleManager vehicleManager;
+        internal TurretManager turretManager;
 
         internal List<IManager> allManagers = new List<IManager>();
 
@@ -20,10 +21,12 @@ namespace VehicleCeArmorManualPatcher
         private void InitManagers()
         {
             vehicleManager ??= new VehicleManager();
+            turretManager ??= new TurretManager();
 
             allManagers = new List<IManager>
             {
                 vehicleManager,
+                turretManager,
             };
         }
 
@@ -32,6 +35,7 @@ namespace VehicleCeArmorManualPatcher
             base.ExposeData();
 
             Scribe_Deep.Look(ref vehicleManager, "vehicleManager");
+            Scribe_Deep.Look(ref turretManager, "turretManager");
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {

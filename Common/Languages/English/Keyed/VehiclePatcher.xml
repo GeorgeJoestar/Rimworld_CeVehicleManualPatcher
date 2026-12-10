@@ -14,6 +14,8 @@
   <MP_Paste>Paste</MP_Paste>
   <MP_CopiedToClipboard>Copied armour of {0}</MP_CopiedToClipboard>
   <MP_ExportDone>Exported to {0} — copy that folder into RimWorld/Mods, then restart and enable "Custom CE Vehicle Armor Patch".</MP_ExportDone>
+  <MP_TabVehicle>Vehicles</MP_TabVehicle>
+  <MP_TabTurret>Turrets &amp; shells</MP_TabTurret>
 
   <!--Vehicle-->
   <MP_NoVehicles>No vehicles found</MP_NoVehicles>
@@ -24,5 +26,37 @@
   <MP_ComponentHealth>HP</MP_ComponentHealth>
   <MP_ComponentHealthNote>Vehicle Framework component health (not a CE field). CE uses it as bulk armour in the second penetration pass (health / 50), so lowering it also weakens that part against penetrating hits.</MP_ComponentHealthNote>
   <MP_ComponentArmorAdded>Note: this part has no armour block in the original def; a new one will be added by the exported patch.</MP_ComponentArmorAdded>
+
+  <!--Turret / projectile-->
+  <MP_NoTurrets>No turrets found</MP_NoTurrets>
+  <MP_SelectTurret>Select a turret on the left.</MP_SelectTurret>
+  <MP_TurretAmmoSet>CE ammo set: {0}</MP_TurretAmmoSet>
+  <MP_TurretAmmoSetMissing>Ammo set "{0}" could not be resolved!</MP_TurretAmmoSetMissing>
+  <MP_TurretVanillaPath>Vanilla path: loaded from resources, fires the projectile below directly.</MP_TurretVanillaPath>
+  <MP_TurretVehicles>Mounted on {0} vehicle(s): {1}</MP_TurretVehicles>
+  <MP_TurretProjectiles>Projectiles fired by this turret</MP_TurretProjectiles>
+  <MP_TurretNoProjectile>No projectile could be resolved for this turret.</MP_TurretNoProjectile>
+  <MP_ProjectileNote>These values live on the projectile def, not on the turret. Editing armour penetration here works for both CE projectiles (sharp/blunt) and vanilla ones (armorPenetrationBase).</MP_ProjectileNote>
+  <MP_ProjectileShared>Warning: this projectile is shared by {0} turrets — the change applies to all of them.</MP_ProjectileShared>
+
+  <MP_Proj_armorPenetrationSharp>Penetration (sharp)</MP_Proj_armorPenetrationSharp>
+  <MP_Proj_armorPenetrationBlunt>Penetration (blunt)</MP_Proj_armorPenetrationBlunt>
+  <MP_Proj_armorPenetrationBase>Penetration (vanilla)</MP_Proj_armorPenetrationBase>
+  <MP_Proj_damageAmountBase>Damage</MP_Proj_damageAmountBase>
+  <MP_Proj_speed>Projectile speed</MP_Proj_speed>
+  <MP_Proj_stoppingPower>Stopping power</MP_Proj_stoppingPower>
+  <MP_Proj_pelletCount>Pellets</MP_Proj_pelletCount>
+  <MP_Proj_spreadMult>Spread multiplier</MP_Proj_spreadMult>
+  <MP_Proj_explosionRadius>Explosion radius</MP_Proj_explosionRadius>
+  <MP_Proj_explosionDelay>Explosion delay</MP_Proj_explosionDelay>
+  <MP_Proj_damageFalloff>Damage falloff</MP_Proj_damageFalloff>
+  <MP_Proj_HP_penetration_ratio>Structure penetration ratio</MP_Proj_HP_penetration_ratio>
+
+  <MP_ProjTip_armorPenetrationSharp>CE sharp armour penetration (mm RHA). Effective value decays with remaining projectile speed.</MP_ProjTip_armorPenetrationSharp>
+  <MP_ProjTip_armorPenetrationBlunt>CE blunt armour penetration (mm RHA), used by explosive/kinetic impacts.</MP_ProjTip_armorPenetrationBlunt>
+  <MP_ProjTip_armorPenetrationBase>Vanilla penetration field. CE reads it through DamageInfo.armorPenetrationInt, which is what CE's vehicle armour code consumes — this is the only penetration lever for non-CE projectiles.</MP_ProjTip_armorPenetrationBase>
+  <MP_ProjTip_damageAmountBase>Base damage of this projectile.</MP_ProjTip_damageAmountBase>
+  <MP_ProjTip_speed>Projectile speed. Lower speed also lowers the effective penetration (it scales with remaining speed).</MP_ProjTip_speed>
+  <MP_ProjTip_stoppingPower>How much the hit staggers the target.</MP_ProjTip_stoppingPower>
 
 </LanguageData>

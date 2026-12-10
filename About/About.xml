@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>CE Vehicle Armor Manual Patcher</name>
+  <name>CE Vehicle Armor Manual Patcher / CE载具护甲手动补丁</name>
   <author>George Joestar (fork of CE Manual Patcher by olkip9-XL)</author>
   <packageId>georgejoestar.vehiclecearmormanualpatcher</packageId>
   <supportedVersions>

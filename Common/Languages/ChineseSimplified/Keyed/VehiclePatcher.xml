@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!--Common-->
+  <MP_All>全部</MP_All>
+  <MP_Source>来源</MP_Source>
+  <MP_ModifiedOnly>仅已修改</MP_ModifiedOnly>
+  <MP_Add>添加</MP_Add>
+  <MP_Reset>重置</MP_Reset>
+  <MP_ResetAll>全部重置</MP_ResetAll>
+  <MP_ResetAllConfirm>确定要重置全部载具修改吗？所有编辑过的护甲数值都会恢复为原始 def，对应 patch 也会被删除。</MP_ResetAllConfirm>
+  <MP_Export>导出</MP_Export>
+  <MP_Copy>复制</MP_Copy>
+  <MP_Paste>粘贴</MP_Paste>
+  <MP_CopiedToClipboard>已复制 {0} 的护甲</MP_CopiedToClipboard>
+  <MP_ExportDone>已导出到 {0}（桌面）— 把该文件夹拷进 RimWorld/Mods，重启游戏后启用「Custom CE Vehicle Armor Patch」。</MP_ExportDone>
+
+  <!--Vehicle-->
+  <MP_NoVehicles>没有找到载具</MP_NoVehicles>
+  <MP_SelectVehicle>请在左侧选择一个载具。</MP_SelectVehicle>
+  <MP_VehicleStatBases>整车护甲（statBases）</MP_VehicleStatBases>
+  <MP_ComponentSection>部件（结构值 / 护甲）</MP_ComponentSection>
+  <MP_ComponentSectionNote>部件护甲会覆盖该部件对应的整车数值。这里只列出原作者已定义的部件。</MP_ComponentSectionNote>
+  <MP_ComponentHealth>结构值（HP）</MP_ComponentHealth>
+  <MP_ComponentHealthNote>这是 Vehicle Framework 的部件生命值（不是 CE 的字段）。CE 在穿透后会用 health / 50 作为「体积」护甲做二次判定，因此调低它也会削弱该部件对穿透伤害的抵抗。</MP_ComponentHealthNote>
+  <MP_ComponentArmorAdded>注意：该部件在原 def 中没有 armor 块，导出时会新增一个。</MP_ComponentArmorAdded>
+
+</LanguageData>

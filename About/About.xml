@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>CE Vehicle Armor Manual Patcher</name>
+  <author>George Joestar (fork of CE Manual Patcher by olkip9-XL)</author>
+  <packageId>georgejoestar.vehiclecearmormanualpatcher</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>
+    In-game editor for Combat Extended vehicle armour in Vehicle Framework:
+    vehicle-wide statBases (sharp/blunt/heat/electric) plus per-component armour
+    and component HP. Writes standard CE compatible XML patches you can ship as
+    your own patch mod.
+
+    Fork of CE Manual Patcher by olkip9-XL (LotusLand on Steam), GPLv3.
+  </description>
+  <loadAfter>
+    <li>Ludeon.RimWorld</li>
+    <li>SmashPhil.VehicleFramework</li>
+    <li>CETeam.CombatExtended</li>
+  </loadAfter>
+  <modDependencies>
+    <li>
+      <packageId>SmashPhil.VehicleFramework</packageId>
+      <displayName>Vehicle Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>CETeam.CombatExtended</packageId>
+      <displayName>Combat Extended</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2890901044</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+</ModMetaData>

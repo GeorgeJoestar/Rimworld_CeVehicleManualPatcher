@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!--Common-->
+  <MP_All>All</MP_All>
+  <MP_Source>Source</MP_Source>
+  <MP_ModifiedOnly>Modified only</MP_ModifiedOnly>
+  <MP_Add>Add</MP_Add>
+  <MP_Reset>Reset</MP_Reset>
+  <MP_ResetAll>Reset all</MP_ResetAll>
+  <MP_ResetAllConfirm>Reset every vehicle patch? All edited armour values will be restored to the original defs and the patches removed.</MP_ResetAllConfirm>
+  <MP_Export>Export</MP_Export>
+  <MP_Copy>Copy</MP_Copy>
+  <MP_Paste>Paste</MP_Paste>
+  <MP_CopiedToClipboard>Copied armour of {0}</MP_CopiedToClipboard>
+  <MP_ExportDone>Exported to {0} — copy that folder into RimWorld/Mods, then restart and enable "Custom CE Vehicle Armor Patch".</MP_ExportDone>
+
+  <!--Vehicle-->
+  <MP_NoVehicles>No vehicles found</MP_NoVehicles>
+  <MP_SelectVehicle>Select a vehicle on the left.</MP_SelectVehicle>
+  <MP_VehicleStatBases>Vehicle armour (statBases)</MP_VehicleStatBases>
+  <MP_ComponentSection>Components (HP / armour)</MP_ComponentSection>
+  <MP_ComponentSectionNote>Component armour overrides the vehicle-wide value for that part. Only parts defined by the original mod are listed.</MP_ComponentSectionNote>
+  <MP_ComponentHealth>HP</MP_ComponentHealth>
+  <MP_ComponentHealthNote>Vehicle Framework component health (not a CE field). CE uses it as bulk armour in the second penetration pass (health / 50), so lowering it also weakens that part against penetrating hits.</MP_ComponentHealthNote>
+  <MP_ComponentArmorAdded>Note: this part has no armour block in the original def; a new one will be added by the exported patch.</MP_ComponentArmorAdded>
+
+</LanguageData>

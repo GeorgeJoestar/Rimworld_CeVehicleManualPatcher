@@ -36,7 +36,6 @@
   <MP_TurretVehicles>Mounted on {0} vehicle(s): {1}</MP_TurretVehicles>
   <MP_TurretProjectiles>Projectiles fired by this turret</MP_TurretProjectiles>
   <MP_TurretNoProjectile>No projectile could be resolved for this turret.</MP_TurretNoProjectile>
-  <MP_ProjectileNote>These values live on the projectile def, not on the turret. Editing armour penetration here works for both CE projectiles (sharp/blunt) and vanilla ones (armorPenetrationBase).</MP_ProjectileNote>
   <MP_ProjectileShared>Warning: this projectile is shared by {0} turrets — the change applies to all of them.</MP_ProjectileShared>
 
   <MP_Proj_armorPenetrationSharp>Penetration (sharp)</MP_Proj_armorPenetrationSharp>
@@ -54,9 +53,11 @@
 
   <MP_ProjTip_armorPenetrationSharp>CE sharp armour penetration (mm RHA). Effective value decays with remaining projectile speed.</MP_ProjTip_armorPenetrationSharp>
   <MP_ProjTip_armorPenetrationBlunt>CE blunt armour penetration (mm RHA), used by explosive/kinetic impacts.</MP_ProjTip_armorPenetrationBlunt>
-  <MP_ProjTip_armorPenetrationBase>Vanilla penetration field. CE reads it through DamageInfo.armorPenetrationInt, which is what CE's vehicle armour code consumes — this is the only penetration lever for non-CE projectiles.</MP_ProjTip_armorPenetrationBase>
+  <MP_ProjTip_armorPenetrationBase>Simple formula: remaining damage ratio = (penetration - armour) / penetration; if penetration &lt;= armour the shot is fully deflected and only wears the armour down.
+The value is used for both sharp and blunt checks and does not decay with distance (vanilla projectiles have no speed falloff).</MP_ProjTip_armorPenetrationBase>
   <MP_ProjTip_damageAmountBase>Base damage of this projectile.</MP_ProjTip_damageAmountBase>
-  <MP_ProjTip_speed>Projectile speed. Lower speed also lowers the effective penetration (it scales with remaining speed).</MP_ProjTip_speed>
+  <MP_ProjTip_speed>Simple formula: travel time = distance / speed.
+Speed does not affect penetration (vanilla projectiles have no CE distance falloff), only travel time and hit timing.</MP_ProjTip_speed>
   <MP_ProjTip_stoppingPower>How much the hit staggers the target.</MP_ProjTip_stoppingPower>
 
 </LanguageData>

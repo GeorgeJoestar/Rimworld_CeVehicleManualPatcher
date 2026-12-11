@@ -36,12 +36,11 @@
   <MP_TurretVehicles>装备该炮塔的载具：{0} 台（{1}）</MP_TurretVehicles>
   <MP_TurretProjectiles>该炮塔使用的弹丸</MP_TurretProjectiles>
   <MP_TurretNoProjectile>无法解析出这个炮塔使用的弹丸。</MP_TurretNoProjectile>
-  <MP_ProjectileNote>这些数值属于弹丸 def，不属于炮塔。CE 弹丸改「穿深（利器/钝器）」，原版弹丸改「穿深（原版）」——后者正是 CE 载具装甲最终读取的 armorPenetrationInt。</MP_ProjectileNote>
   <MP_ProjectileShared>注意：该弹丸被 {0} 个炮塔共用，改动会同时影响它们。</MP_ProjectileShared>
 
-  <MP_Proj_armorPenetrationSharp>穿深（利器）</MP_Proj_armorPenetrationSharp>
-  <MP_Proj_armorPenetrationBlunt>穿深（钝器）</MP_Proj_armorPenetrationBlunt>
-  <MP_Proj_armorPenetrationBase>穿深（原版）</MP_Proj_armorPenetrationBase>
+  <MP_Proj_armorPenetrationSharp>穿透（利器）</MP_Proj_armorPenetrationSharp>
+  <MP_Proj_armorPenetrationBlunt>穿透（钝器）</MP_Proj_armorPenetrationBlunt>
+  <MP_Proj_armorPenetrationBase>穿透（原版）</MP_Proj_armorPenetrationBase>
   <MP_Proj_damageAmountBase>伤害</MP_Proj_damageAmountBase>
   <MP_Proj_speed>弹速</MP_Proj_speed>
   <MP_Proj_stoppingPower>停止力</MP_Proj_stoppingPower>
@@ -52,11 +51,13 @@
   <MP_Proj_damageFalloff>伤害衰减</MP_Proj_damageFalloff>
   <MP_Proj_HP_penetration_ratio>结构穿透比例</MP_Proj_HP_penetration_ratio>
 
-  <MP_ProjTip_armorPenetrationSharp>CE 利器穿深（mm RHA）。实际值会随剩余弹速衰减。</MP_ProjTip_armorPenetrationSharp>
-  <MP_ProjTip_armorPenetrationBlunt>CE 钝器穿深（mm RHA），爆炸/动能冲击用。</MP_ProjTip_armorPenetrationBlunt>
-  <MP_ProjTip_armorPenetrationBase>原版穿深字段。CE 通过 DamageInfo.armorPenetrationInt 读取它，而 CE 的载具装甲代码正是吃这个值——非 CE 弹丸唯一的穿深杠杆。</MP_ProjTip_armorPenetrationBase>
+  <MP_ProjTip_armorPenetrationSharp>CE 利器穿透（mm RHA）。实际值会随剩余弹速衰减。</MP_ProjTip_armorPenetrationSharp>
+  <MP_ProjTip_armorPenetrationBlunt>CE 钝器穿透（mm RHA），爆炸/动能冲击用。</MP_ProjTip_armorPenetrationBlunt>
+  <MP_ProjTip_armorPenetrationBase>简单公式：剩余伤害比例 = (穿透 − 护甲) / 穿透；穿透 ≤ 护甲则完全弹开，只造成装甲磨损。
+该值同时用于利器/钝器判定，且不随距离衰减（原版弹丸没有速度衰减）。</MP_ProjTip_armorPenetrationBase>
   <MP_ProjTip_damageAmountBase>该弹丸的基础伤害。</MP_ProjTip_damageAmountBase>
-  <MP_ProjTip_speed>弹丸速度。速度越低，实际穿深越低（穿深按剩余速度比例缩放）。</MP_ProjTip_speed>
+  <MP_ProjTip_speed>简单公式：飞行时间 = 距离 / 弹速。
+弹速不影响穿透（原版弹丸没有 CE 的距离衰减），只影响飞行时间与命中时机。</MP_ProjTip_speed>
   <MP_ProjTip_stoppingPower>命中后对目标的硬直程度。</MP_ProjTip_stoppingPower>
 
 </LanguageData>

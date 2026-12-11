@@ -147,9 +147,6 @@ namespace VehicleCeArmorManualPatcher.RenderRect
 
             listing.GapLine(6f);
             listing.Label("<b>" + "MP_TurretProjectiles".Translate() + "</b>");
-            Text.Font = GameFont.Tiny;
-            listing.Label("MP_ProjectileNote".Translate());
-            Text.Font = GameFont.Small;
             listing.Gap(6f);
 
             int index = 0;

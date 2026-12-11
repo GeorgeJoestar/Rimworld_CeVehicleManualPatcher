@@ -76,7 +76,7 @@ namespace VehicleCeArmorManualPatcher.Misc
             "explosionDelay",
         };
 
-        // CE 弹丸：穿深走自己的 sharp/blunt，原版的 armorPenetrationBase 在这里没有意义
+        // CE 弹丸：穿透走自己的 sharp/blunt，原版的 armorPenetrationBase 在这里没有意义
         private static readonly string[] CEFieldNames =
         {
             "armorPenetrationSharp",

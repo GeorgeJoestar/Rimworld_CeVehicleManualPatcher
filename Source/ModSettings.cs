@@ -10,6 +10,7 @@ namespace VehicleCeArmorManualPatcher
     {
         internal VehicleManager vehicleManager;
         internal TurretManager turretManager;
+        internal TurretDefManager turretDefManager;
 
         internal List<IManager> allManagers = new List<IManager>();
 
@@ -22,11 +23,13 @@ namespace VehicleCeArmorManualPatcher
         {
             vehicleManager ??= new VehicleManager();
             turretManager ??= new TurretManager();
+            turretDefManager ??= new TurretDefManager();
 
             allManagers = new List<IManager>
             {
                 vehicleManager,
                 turretManager,
+                turretDefManager,
             };
         }
 
@@ -36,6 +39,7 @@ namespace VehicleCeArmorManualPatcher
 
             Scribe_Deep.Look(ref vehicleManager, "vehicleManager");
             Scribe_Deep.Look(ref turretManager, "turretManager");
+            Scribe_Deep.Look(ref turretDefManager, "turretDefManager");
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {

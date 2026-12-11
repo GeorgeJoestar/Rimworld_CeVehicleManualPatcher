@@ -58,7 +58,8 @@ namespace VehicleCeArmorManualPatcher.RenderRect
 
                 if (modifiedOnly)
                 {
-                    list = list.Where(def => TurretManager.ProjectilesOf(def).Any(manager.HasPatch));
+                    list = list.Where(def => TurretManager.ProjectilesOf(def).Any(manager.HasPatch)
+                                              || (TurretDefManager.instance?.HasPatch(def) ?? false));
                 }
 
                 return list;

@@ -11,12 +11,15 @@ using VehicleCeArmorManualPatcher.Saveable;
 using CombatExtended;
 using Vehicles;
 using Verse;
+using FireMode = Vehicles.FireMode;
 
 namespace VehicleCeArmorManualPatcher.RenderRect
 {
     /// <summary>
-    /// 炮塔详情：显示该炮塔的取弹路径，然后按「弹丸 def」列出可编辑的数值。
-    /// 编辑对象是弹丸本身（共享 def），因此会提示有多少炮塔共用这个弹丸。
+    /// 炮塔详情：
+    /// 1. 炮塔自身参数（射程 / 装填 / 预热）
+    /// 2. 开火模式（每次开火间隔，其他字段只读展示）
+    /// 3. 该炮塔使用的投射物
     /// </summary>
     internal class Rect_TurretInfo : RenderRectBase
     {
@@ -24,6 +27,7 @@ namespace VehicleCeArmorManualPatcher.RenderRect
         private float scrollViewHeight = 0f;
 
         private TurretManager manager => TurretManager.instance;
+        private TurretDefManager defManager => TurretDefManager.instance;
         private VehicleTurretDef curTurret => TurretManager.curTurretDef;
 
         public override void DoWindowContents(Rect rect)
@@ -49,21 +53,28 @@ namespace VehicleCeArmorManualPatcher.RenderRect
                 innerListing =>
                 {
                     DrawPath(innerListing);
+                    DrawTurretFields(innerListing);
+                    DrawFireModes(innerListing);
                     DrawProjectiles(innerListing);
                 });
 
-            listing.ControlPannel(manager);
+            DrawControlPanel(listing);
 
             listing.End();
+        }
+
+        private bool IsModified()
+        {
+            return (defManager != null && defManager.HasPatch(curTurret))
+                   || TurretManager.ProjectilesOf(curTurret).Any(manager.HasPatch);
         }
 
         private void DrawHead(Listing_Standard listing)
         {
             Rect rect = listing.GetRect(30f);
 
-            bool modified = TurretManager.ProjectilesOf(curTurret).Any(manager.HasPatch);
             Rect signRect = rect.LeftPartPixels(3f);
-            if (modified)
+            if (IsModified())
             {
                 Widgets.DrawBoxSolid(signRect, MP_Color.SignGreen);
             }
@@ -75,10 +86,7 @@ namespace VehicleCeArmorManualPatcher.RenderRect
             Rect resetRect = rect.RightPartPixels(rect.height);
             if (Widgets.ButtonImage(resetRect, TexButton.Delete))
             {
-                foreach (ThingDef projectile in TurretManager.ProjectilesOf(curTurret))
-                {
-                    manager.Reset(projectile);
-                }
+                ResetAllForTurret();
                 return;
             }
             TooltipHandler.TipRegion(resetRect, "MP_Reset".Translate());
@@ -88,6 +96,15 @@ namespace VehicleCeArmorManualPatcher.RenderRect
             Text.Font = GameFont.Tiny;
             listing.Label(curTurret.defName);
             Text.Font = GameFont.Small;
+        }
+
+        private void ResetAllForTurret()
+        {
+            defManager?.Reset(curTurret);
+            foreach (ThingDef projectile in TurretManager.ProjectilesOf(curTurret))
+            {
+                manager.Reset(projectile);
+            }
         }
 
         private void DrawPath(Listing_Standard listing)
@@ -133,6 +150,85 @@ namespace VehicleCeArmorManualPatcher.RenderRect
                 }
                 listing.LabelLine("MP_TurretVehicles".Translate(vehicles.Count, names));
             }
+        }
+
+        private void DrawTurretFields(Listing_Standard listing)
+        {
+            listing.GapLine(6f);
+            listing.Label("<b>" + "MP_TurretParams".Translate() + "</b>");
+            listing.Gap(6f);
+
+            TurretScalarSaveable saveable = GetScalars();
+
+            foreach (TurretField field in TurretFields.All)
+            {
+                TurretField localField = field;
+                float current = saveable?.CurrentOrOriginal(localField.Name) ?? localField.Get(curTurret);
+
+                listing.FieldLineOnChange(
+                    localField.Label,
+                    ref current,
+                    value => EnsureScalars().SetValue(localField.Name, value),
+                    tooltip: TipFor("MP_TurretFieldTip_" + localField.Name),
+                    indent: 20f,
+                    min: 0f,
+                    max: 100000f);
+            }
+        }
+
+        private void DrawFireModes(Listing_Standard listing)
+        {
+            IReadOnlyList<FireMode> modes = curTurret.fireModes;
+            if (modes == null || modes.Count == 0)
+            {
+                return;
+            }
+
+            listing.GapLine(6f);
+            listing.Label("<b>" + "MP_FireModes".Translate() + "</b>");
+            listing.Gap(6f);
+
+            TurretFireModeSaveable saveable = GetFireModes();
+
+            for (int i = 0; i < modes.Count; i++)
+            {
+                FireMode mode = modes[i];
+                if (mode == null)
+                {
+                    continue;
+                }
+
+                int index = i;
+                int sectionKey = (curTurret.defName + "#fireMode").GetHashCode() + index;
+
+                string title = $"{mode.label ?? "MP_FireModeDefault".Translate()} · " +
+                               "MP_FireModeSummary".Translate(mode.shotsPerBurst.ToString(), mode.ticksBetweenBursts.ToString(), mode.RoundsPerMinute);
+
+                listing.CollapseField(
+                    inner => DrawFireModeRows(inner, mode, index),
+                    title,
+                    sectionKey,
+                    indent: 20f);
+            }
+        }
+
+        private void DrawFireModeRows(Listing_Standard listing, FireMode mode, int index)
+        {
+            TurretFireModeSaveable saveable = GetFireModes();
+            int current = saveable?.CurrentOrOriginal(index) ?? mode.ticksBetweenShots;
+
+            listing.FieldLineOnChange(
+                "MP_FireModeInterval".Translate(),
+                ref current,
+                value => EnsureFireModes().SetValue(index, value),
+                tooltip: TipFor("MP_FireModeTip_ticksBetweenShots"),
+                indent: 20f,
+                min: 1f,
+                max: 9999f);
+
+            Text.Font = GameFont.Tiny;
+            listing.LabelLine("MP_FireModeSummary".Translate(mode.shotsPerBurst.ToString(), mode.ticksBetweenBursts.ToString(), mode.RoundsPerMinute), indent: 20f);
+            Text.Font = GameFont.Small;
         }
 
         private void DrawProjectiles(Listing_Standard listing)
@@ -205,7 +301,7 @@ namespace VehicleCeArmorManualPatcher.RenderRect
                             target.SetValue(localField.Name, value);
                         }
                     },
-                    tooltip: TipFor(localField.Name),
+                    tooltip: TipFor("MP_ProjTip_" + localField.Name),
                     indent: 20f,
                     min: 0f,
                     max: 1000000f);
@@ -217,13 +313,61 @@ namespace VehicleCeArmorManualPatcher.RenderRect
             }, indent: 20f);
         }
 
-        private static string TipFor(string fieldName)
+        private void DrawControlPanel(Listing_Standard listing)
         {
-            string key = "MP_ProjTip_" + fieldName;
+            Rect rect = listing.GetRect(30f);
+
+            Rect resetAllRect = rect.LeftPartPixels(100f);
+            if (Widgets.ButtonText(resetAllRect, "MP_ResetAll".Translate()))
+            {
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                    "MP_ResetAllConfirm".Translate(),
+                    () =>
+                    {
+                        defManager?.ResetAll();
+                        manager.ResetAll();
+                    },
+                    destructive: true));
+            }
+
+            Rect exportRect = rect.RightPartPixels(120f);
+            if (Widgets.ButtonText(exportRect, "MP_Export".Translate()))
+            {
+                VehicleCeArmorManualPatcherMod.settings.ExportPatch();
+            }
+        }
+
+        private static string TipFor(string key)
+        {
             return key.CanTranslate() ? key.Translate() : null;
         }
 
-        private ProjectileFieldsSaveable GetFields(ThingDef projectile)        {
+        private TurretScalarSaveable GetScalars()
+        {
+            return defManager != null && defManager.TryGetPatch(curTurret, out PatchBase<VehicleTurretDef> patch) && patch is TurretPatch turretPatch
+                ? turretPatch.Scalars
+                : null;
+        }
+
+        private TurretScalarSaveable EnsureScalars()
+        {
+            return (defManager?.GetPatch(curTurret) as TurretPatch)?.Scalars;
+        }
+
+        private TurretFireModeSaveable GetFireModes()
+        {
+            return defManager != null && defManager.TryGetPatch(curTurret, out PatchBase<VehicleTurretDef> patch) && patch is TurretPatch turretPatch
+                ? turretPatch.FireModes
+                : null;
+        }
+
+        private TurretFireModeSaveable EnsureFireModes()
+        {
+            return (defManager?.GetPatch(curTurret) as TurretPatch)?.FireModes;
+        }
+
+        private ProjectileFieldsSaveable GetFields(ThingDef projectile)
+        {
             if (manager.TryGetPatch(projectile, out PatchBase<ThingDef> patch) && patch is ProjectilePatch projectilePatch)
             {
                 return projectilePatch.FieldsData;

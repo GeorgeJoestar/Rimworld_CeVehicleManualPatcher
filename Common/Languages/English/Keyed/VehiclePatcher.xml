@@ -60,4 +60,21 @@ The value is used for both sharp and blunt checks and does not decay with distan
 Speed does not affect penetration (vanilla projectiles have no CE distance falloff), only travel time and hit timing.</MP_ProjTip_speed>
   <MP_ProjTip_stoppingPower>How much the hit staggers the target.</MP_ProjTip_stoppingPower>
 
+  <!--Turret params-->
+  <MP_TurretParams>Turret parameters</MP_TurretParams>
+  <MP_TurretField_maxRange>Max range</MP_TurretField_maxRange>
+  <MP_TurretField_minRange>Min range</MP_TurretField_minRange>
+  <MP_TurretField_reloadTimer>Reload time (s)</MP_TurretField_reloadTimer>
+  <MP_TurretField_warmUpTimer>Warm-up time (s)</MP_TurretField_warmUpTimer>
+  <MP_TurretFieldTip_maxRange>Furthest distance this turret can acquire/aim at. 0 means unlimited (treated as 9999 internally). Note that CE's projectile checks use a hard-coded range, so lowering this only stops the turret from picking distant targets.</MP_TurretFieldTip_maxRange>
+  <MP_TurretFieldTip_minRange>No firing below this distance (blind spot). 0 disables the minimum.</MP_TurretFieldTip_minRange>
+  <MP_TurretFieldTip_reloadTimer>Seconds per reload. Ticks = value * 60, then scaled by the crew-count curve.</MP_TurretFieldTip_reloadTimer>
+  <MP_TurretFieldTip_warmUpTimer>Aim/warm-up time in seconds before the first shot.</MP_TurretFieldTip_warmUpTimer>
+
+  <MP_FireModes>Fire modes</MP_FireModes>
+  <MP_FireModeDefault>Default mode</MP_FireModeDefault>
+  <MP_FireModeInterval>Delay between shots (ticks)</MP_FireModeInterval>
+  <MP_FireModeSummary>{0} per burst · {1} ticks between bursts · ~{2} rpm</MP_FireModeSummary>
+  <MP_FireModeTip_ticksBetweenShots>Ticks between two shots inside the same burst (60 ticks = 1 s). This drives the rate of fire directly; editing it rewrites the whole fireModes list on export, with all other fields written back as-is.</MP_FireModeTip_ticksBetweenShots>
+
 </LanguageData>

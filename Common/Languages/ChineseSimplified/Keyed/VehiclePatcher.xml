@@ -60,4 +60,21 @@
 弹速不影响穿透（原版投射物没有 CE 的距离衰减），只影响飞行时间与命中时机。</MP_ProjTip_speed>
   <MP_ProjTip_stoppingPower>命中后对目标的硬直程度。</MP_ProjTip_stoppingPower>
 
+  <!--Turret params-->
+  <MP_TurretParams>炮塔参数</MP_TurretParams>
+  <MP_TurretField_maxRange>最大射程</MP_TurretField_maxRange>
+  <MP_TurretField_minRange>最小射程</MP_TurretField_minRange>
+  <MP_TurretField_reloadTimer>装填时间（秒）</MP_TurretField_reloadTimer>
+  <MP_TurretField_warmUpTimer>预热时间（秒）</MP_TurretField_warmUpTimer>
+  <MP_TurretFieldTip_maxRange>能选中/瞄准的最远距离。填 0 表示无限制（内部按 9999 处理）。注意：CE 的投射物判定用硬编码射程，改小它不会让弹丸提前消失，只是打不到更远的目标。</MP_TurretFieldTip_maxRange>
+  <MP_TurretFieldTip_minRange>低于这个距离无法开火（近战盲区），0 表示没有近距限制。</MP_TurretFieldTip_minRange>
+  <MP_TurretFieldTip_reloadTimer>一次装填耗时（秒），实际 ticks = 该值 × 60，再乘乘员数量曲线。</MP_TurretFieldTip_reloadTimer>
+  <MP_TurretFieldTip_warmUpTimer>开火前的预热/瞄准时间（秒）。</MP_TurretFieldTip_warmUpTimer>
+
+  <MP_FireModes>开火模式</MP_FireModes>
+  <MP_FireModeDefault>默认模式</MP_FireModeDefault>
+  <MP_FireModeInterval>每次开火间隔（ticks）</MP_FireModeInterval>
+  <MP_FireModeSummary>每轮 {0} 发 · 轮间隔 {1} ticks · 约 {2} 发/分</MP_FireModeSummary>
+  <MP_FireModeTip_ticksBetweenShots>同一轮内两发之间的间隔（60 ticks = 1 秒）。这个值直接决定射速；改它会整表重写 fireModes（导出时其余字段按当前值原样写回）。</MP_FireModeTip_ticksBetweenShots>
+
 </LanguageData>

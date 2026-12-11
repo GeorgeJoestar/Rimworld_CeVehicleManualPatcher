@@ -15,9 +15,9 @@
 
     VE：CE 载具手动补丁（护甲 + 炮塔 + 投射物）
     Fork of CE Manual Patcher by olkip9-XL (LotusLand on Steam), GPLv3.
-    Source: https://github.com/GeorgeJoestar/Rimworld_CeArmorManualPatcher
+    Source: https://github.com/GeorgeJoestar/Rimworld_CeVehicleManualPatcher
   </description>
-  <url>https://github.com/GeorgeJoestar/Rimworld_CeArmorManualPatcher</url>
+  <url>https://github.com/GeorgeJoestar/Rimworld_CeVehicleManualPatcher</url>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
     <li>SmashPhil.VehicleFramework</li>

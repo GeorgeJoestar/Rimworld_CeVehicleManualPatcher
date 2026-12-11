@@ -16,7 +16,7 @@ namespace VehicleCeArmorManualPatcher
             settings = GetSettings<ModSetting_VehicleCeArmorManualPatcher>();
         }
 
-        public override string SettingsCategory() => "CE Vehicle Armor and Projectile Manual Patcher";
+        public override string SettingsCategory() => "CE Vehicle Manual Patcher";
 
         public override void DoSettingsWindowContents(Rect inRect)
         {

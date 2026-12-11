@@ -1,4 +1,4 @@
-# CE Vehicle Armor and Projectile Manual Patcher
+# CE Vehicle Manual Patcher
 
 In-game editor for [Combat Extended](https://steamcommunity.com/sharedfiles/filedetails/?id=2890901044)
 vehicles running on [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404):
@@ -35,13 +35,13 @@ turrets (or by other mods' weapons) changes for all of them — the UI shows how
 The **Export** button writes a complete mod skeleton to:
 
 ```
-<Desktop>\CE Vehicle Armor Patches\
+<Desktop>\CE Vehicle Patches\
   About\About.xml
   LoadFolders.xml
   CE\Patches\<source mod packageId>\Vehicle\<DefName>.xml
 ```
 
-Copy that folder into `RimWorld/Mods`, restart, and enable **Custom CE Vehicle Armor Patch**
+Copy that folder into `RimWorld/Mods`, restart, and enable **Custom CE Vehicle Patch**
 (load it after Vehicle Framework and Combat Extended).
 
 Generated patches:
@@ -72,7 +72,7 @@ GPLv3. `LICENSE` is the verbatim GNU GPL v3 text.
 
 - Original work: **CE Manual Patcher** © olkip9-XL (LotusLand on Steam) —
   <https://github.com/olkip9-XL/Rimworld_CeManualPatcher>, GPLv3
-- This fork: **CE Vehicle Armor Manual Patcher** © George Joestar, 2026
+- This fork: **CE Vehicle Manual Patcher** © George Joestar, 2026
 
 The original author retains copyright over the original code; this fork's author holds copyright
 only over the changes. The combined work is distributed as a whole under GPLv3 and `Source/` in

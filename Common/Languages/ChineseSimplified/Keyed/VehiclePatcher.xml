@@ -13,7 +13,7 @@
   <MP_Copy>复制</MP_Copy>
   <MP_Paste>粘贴</MP_Paste>
   <MP_CopiedToClipboard>已复制 {0} 的护甲</MP_CopiedToClipboard>
-  <MP_ExportDone>已导出到 {0}（桌面）— 把该文件夹拷进 RimWorld/Mods，重启游戏后启用「Custom CE Vehicle Armor and Projectile Patch」。</MP_ExportDone>
+  <MP_ExportDone>已导出到 {0}（桌面）— 把该文件夹拷进 RimWorld/Mods，重启游戏后启用「Custom CE Vehicle Patch」。</MP_ExportDone>
   <MP_TabVehicle>载具</MP_TabVehicle>
   <MP_TabTurret>炮塔 / 投射物</MP_TabTurret>
 

@@ -13,7 +13,7 @@
   <MP_Copy>Copy</MP_Copy>
   <MP_Paste>Paste</MP_Paste>
   <MP_CopiedToClipboard>Copied armour of {0}</MP_CopiedToClipboard>
-  <MP_ExportDone>Exported to {0} — copy that folder into RimWorld/Mods, then restart and enable "Custom CE Vehicle Armor and Projectile Patch".</MP_ExportDone>
+  <MP_ExportDone>Exported to {0} — copy that folder into RimWorld/Mods, then restart and enable "Custom CE Vehicle Patch".</MP_ExportDone>
   <MP_TabVehicle>Vehicles</MP_TabVehicle>
   <MP_TabTurret>Turrets &amp; shells</MP_TabTurret>
 

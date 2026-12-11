@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VehicleCeArmorManualPatcher.Misc;
 using Vehicles;
 using Verse;
+using FireMode = Vehicles.FireMode;
 
 namespace VehicleCeArmorManualPatcher.Saveable
 {
     /// <summary>
-    /// 炮塔开火模式的「每次开火间隔」（<c>FireMode.ticksBetweenShots</c>，单位 tick）。
-    /// 其他开火模式字段只读，导出时整表重写以保证不丢继承/别名。
+    /// 开火模式子字段的编辑与快照。
+    /// 存储键格式：<c>{模式下标}/{字段键}</c>，IntRange 字段拆成 <c>.min</c> / <c>.max</c>。
     /// </summary>
     internal class TurretFireModeSaveable : SaveableBase<VehicleTurretDef>
     {
@@ -19,46 +21,48 @@ namespace VehicleCeArmorManualPatcher.Saveable
 
         public TurretFireModeSaveable(VehicleTurretDef def) : base(def) { }
 
-        public IReadOnlyList<FireMode> Modes => def?.fireModes ?? (IReadOnlyList<FireMode>)Array.Empty<FireMode>();
+        public IReadOnlyList<FireMode> Modes => def?.fireModes;
 
-        public bool HasChange => values != null && values.Any(kv => !Same(kv.Value, GetOriginal(int.Parse(kv.Key))));
+        public bool HasChange => values != null && values.Any(kv => !Same(kv.Value, GetOriginalKey(kv.Key)));
 
-        public float? GetOriginal(int index)
+        public int ModeCount => def?.fireModes?.Count ?? 0;
+
+        public float? GetOriginal(int index, string fieldKey)
         {
-            if (originals != null && originals.TryGetValue(Key(index), out float value))
+            if (originals != null && originals.TryGetValue(Key(index, fieldKey), out float value))
             {
                 return value;
             }
             return null;
         }
 
-        public int CurrentOrOriginal(int index)
+        public float CurrentOrOriginal(int index, string fieldKey)
         {
-            if (values != null && values.TryGetValue(Key(index), out float value))
+            if (values != null && values.TryGetValue(Key(index, fieldKey), out float value))
             {
-                return (int)value;
+                return value;
             }
-            return (int)(GetOriginal(index) ?? 0f);
+            return GetOriginal(index, fieldKey) ?? 0f;
         }
 
-        public void SetValue(int index, int ticksBetweenShots)
+        public void SetValue(int index, string fieldKey, float value)
         {
             values ??= new Dictionary<string, float>();
-            values[Key(index)] = ticksBetweenShots;
-            ApplyOne(index);
+            values[Key(index, fieldKey)] = value;
+            ApplyOne(index, fieldKey);
         }
 
-        public void RevertValue(int index)
+        public void RevertValue(int index, string fieldKey)
         {
-            if (values == null || !values.Remove(Key(index)))
+            if (values == null || !values.Remove(Key(index, fieldKey)))
             {
                 return;
             }
-            ApplyOne(index);
+            ApplyOne(index, fieldKey);
         }
 
-        /// <summary>被改过的开火模式索引。</summary>
-        public IEnumerable<int> ChangedIndexes()
+        /// <summary>导出用：只输出有实际差异的字段（含模式下标）。</summary>
+        public IEnumerable<(int Index, string FieldKey, float Value)> ChangedValues()
         {
             if (values == null)
             {
@@ -67,11 +71,43 @@ namespace VehicleCeArmorManualPatcher.Saveable
 
             foreach (KeyValuePair<string, float> pair in values)
             {
-                if (!Same(pair.Value, GetOriginal(int.Parse(pair.Key))))
+                if (Same(pair.Value, GetOriginalKey(pair.Key)))
                 {
-                    yield return int.Parse(pair.Key);
+                    continue;
+                }
+
+                int split = pair.Key.IndexOf('/');
+                if (split <= 0)
+                {
+                    continue;
+                }
+
+                if (int.TryParse(pair.Key.Substring(0, split), out int index))
+                {
+                    yield return (index, pair.Key.Substring(split + 1), pair.Value);
                 }
             }
+        }
+
+        /// <summary>把某个模式的所有字段恢复为原值。</summary>
+        public void RevertIndex(int index)
+        {
+            if (values == null || index < 0)
+            {
+                return;
+            }
+
+            foreach (string fieldKey in FireModeFields.All.Select(FireModeField.Key).ToList())
+            {
+                values.Remove(Key(index, fieldKey));
+                ApplyOne(index, fieldKey);
+            }
+        }
+
+        /// <summary>被改过的模式下标（去重）。</summary>
+        public IEnumerable<int> ChangedIndexes()
+        {
+            return ChangedValues().Select(x => x.Index).Distinct();
         }
 
         protected override void InitOriginalData()
@@ -89,24 +125,33 @@ namespace VehicleCeArmorManualPatcher.Saveable
                 {
                     continue;
                 }
-                originals[Key(i)] = mode.ticksBetweenShots;
+
+                foreach (FireModeField field in FireModeFields.All)
+                {
+                    originals[Key(i, FireModeField.Key(field))] = field.Get(mode);
+                }
             }
         }
 
         protected override void Apply()
         {
-            if (values == null)
+            if (values == null || def?.fireModes == null)
             {
                 return;
             }
 
             foreach (string key in values.Keys.ToList())
             {
-                ApplyOne(int.Parse(key));
+                int split = key.IndexOf('/');
+                if (split <= 0 || !int.TryParse(key.Substring(0, split), out int index))
+                {
+                    continue;
+                }
+                ApplyOne(index, key.Substring(split + 1));
             }
         }
 
-        private void ApplyOne(int index)
+        private void ApplyOne(int index, string fieldKey)
         {
             if (def?.fireModes == null || index < 0 || index >= def.fireModes.Count)
             {
@@ -114,23 +159,32 @@ namespace VehicleCeArmorManualPatcher.Saveable
             }
 
             FireMode mode = def.fireModes[index];
-            if (mode != null)
+            FireModeField field = FireModeFields.Find(fieldKey);
+            if (mode == null || field == null)
             {
-                mode.ticksBetweenShots = CurrentOrOriginal(index);
+                return;
             }
+
+            field.Set(mode, CurrentOrOriginal(index, fieldKey));
         }
 
         public override void Reset()
         {
-            if (def?.fireModes != null)
+            if (originals != null && def?.fireModes != null)
             {
-                foreach (KeyValuePair<string, float> pair in originals ?? new Dictionary<string, float>())
+                foreach (KeyValuePair<string, float> pair in originals)
                 {
-                    int index = int.Parse(pair.Key);
-                    if (index >= 0 && index < def.fireModes.Count && def.fireModes[index] != null)
+                    int split = pair.Key.IndexOf('/');
+                    if (split <= 0 || !int.TryParse(pair.Key.Substring(0, split), out int index))
                     {
-                        def.fireModes[index].ticksBetweenShots = (int)pair.Value;
+                        continue;
                     }
+                    if (index < 0 || index >= def.fireModes.Count || def.fireModes[index] == null)
+                    {
+                        continue;
+                    }
+
+                    FireModeFields.Find(pair.Key.Substring(split + 1))?.Set(def.fireModes[index], pair.Value);
                 }
             }
             values?.Clear();
@@ -138,7 +192,7 @@ namespace VehicleCeArmorManualPatcher.Saveable
 
         public override void ExposeData()
         {
-            Scribe_Collections.Look(ref values, "fireModeIntervals", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref values, "fireModeValues", LookMode.Value, LookMode.Value);
             if (Scribe.mode == LoadSaveMode.LoadingVars && values == null)
             {
                 values = new Dictionary<string, float>();
@@ -147,10 +201,19 @@ namespace VehicleCeArmorManualPatcher.Saveable
 
         protected override bool NullCheck()
         {
-            return def == null;
+            return def?.fireModes == null;
         }
 
-        private static string Key(int index) => index.ToString();
+        private static string Key(int index, string fieldKey) => index + "/" + fieldKey;
+
+        private float? GetOriginalKey(string key)
+        {
+            if (originals != null && originals.TryGetValue(key, out float value))
+            {
+                return value;
+            }
+            return null;
+        }
 
         private static bool Same(float a, float? b)
         {

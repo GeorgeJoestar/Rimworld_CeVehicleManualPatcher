@@ -66,15 +66,63 @@ Speed does not affect penetration (vanilla projectiles have no CE distance fallo
   <MP_TurretField_minRange>Min range</MP_TurretField_minRange>
   <MP_TurretField_reloadTimer>Reload time (s)</MP_TurretField_reloadTimer>
   <MP_TurretField_warmUpTimer>Warm-up time (s)</MP_TurretField_warmUpTimer>
+  <MP_TurretField_magazineCapacity>Magazine capacity</MP_TurretField_magazineCapacity>
+  <MP_TurretField_rotationSpeed>Turret rotation speed</MP_TurretField_rotationSpeed>
+  <MP_TurretField_rotationDelta>Rotation step</MP_TurretField_rotationDelta>
+  <MP_TurretField_autoSnapTargeting>Auto snap targeting</MP_TurretField_autoSnapTargeting>
   <MP_TurretFieldTip_maxRange>Furthest distance this turret can acquire/aim at. 0 means unlimited (treated as 9999 internally). Note that CE's projectile checks use a hard-coded range, so lowering this only stops the turret from picking distant targets.</MP_TurretFieldTip_maxRange>
   <MP_TurretFieldTip_minRange>No firing below this distance (blind spot). 0 disables the minimum.</MP_TurretFieldTip_minRange>
   <MP_TurretFieldTip_reloadTimer>Seconds per reload. Ticks = value * 60, then scaled by the crew-count curve.</MP_TurretFieldTip_reloadTimer>
   <MP_TurretFieldTip_warmUpTimer>Aim/warm-up time in seconds before the first shot.</MP_TurretFieldTip_warmUpTimer>
+  <MP_TurretFieldTip_magazineCapacity>0 means an unlimited magazine (the info panel shows ∞). Any other value is a real magazine: reload time only kicks in once it is empty.</MP_TurretFieldTip_magazineCapacity>
+  <MP_TurretFieldTip_rotationSpeed>Degrees per tick the turret can turn. Higher = snaps onto new targets faster.</MP_TurretFieldTip_rotationSpeed>
+  <MP_TurretFieldTip_rotationDelta>Degrees added per tick towards the target angle; with useVariableAiming this is the step size. Too small and the turret visibly lags behind moving targets.</MP_TurretFieldTip_rotationDelta>
+  <MP_TurretFieldTip_autoSnapTargeting>When on, the turret insists on finishing its current target instead of switching to a closer one.</MP_TurretFieldTip_autoSnapTargeting>
+
+  <MP_TurretCooldown>Overheat</MP_TurretCooldown>
+  <MP_TurretCooldownCreated>This turret had no overheat values. Saving now adds a full &lt;cooldown&gt; block on export.</MP_TurretCooldownCreated>
+  <MP_TurretField_heatPerShot>Heat per shot</MP_TurretField_heatPerShot>
+  <MP_TurretField_dissipationRate>Heat dissipation / tick</MP_TurretField_dissipationRate>
+  <MP_TurretField_dissipationCapMultiplier>Dissipation cap multiplier</MP_TurretField_dissipationCapMultiplier>
+  <MP_TurretCooldownTip_heatPerShot>Heat added to the turret for every shot. When the accumulated heat exceeds the limit the turret stops firing to cool down.</MP_TurretCooldownTip_heatPerShot>
+  <MP_TurretCooldownTip_dissipationRate>Heat removed per tick (60 ticks = 1 s). Vanilla default is 0.25.</MP_TurretCooldownTip_dissipationRate>
+  <MP_TurretCooldownTip_dissipationCapMultiplier>Fraction of the heat limit that must be shed before firing resumes (0.5 = must cool to half before shooting again).</MP_TurretCooldownTip_dissipationCapMultiplier>
 
   <MP_FireModes>Fire modes</MP_FireModes>
   <MP_FireModeDefault>Default mode</MP_FireModeDefault>
-  <MP_FireModeInterval>Delay between shots (ticks)</MP_FireModeInterval>
   <MP_FireModeSummary>{0} per burst · {1} ticks between bursts · ~{2} rpm</MP_FireModeSummary>
-  <MP_FireModeTip_ticksBetweenShots>Ticks between two shots inside the same burst (60 ticks = 1 s). This drives the rate of fire directly; editing it rewrites the whole fireModes list on export, with all other fields written back as-is.</MP_FireModeTip_ticksBetweenShots>
+  <MP_FireModeReadonlyLabel>Mode label: {0}</MP_FireModeReadonlyLabel>
+  <MP_FireModeReadonlyTex>Mode icon: {0}</MP_FireModeReadonlyTex>
+  <MP_FireModeReadonlyRpm>Current rate of fire: ~{0} rpm</MP_FireModeReadonlyRpm>
+  <MP_FireModeCEAmmoNote>This turret fires CE ammunition, so the accuracy / canMiss / applyShooterAccuracy rows below have no effect.</MP_FireModeCEAmmoNote>
+  <MP_CEIgnoredSuffix>(no effect with CE ammo)</MP_CEIgnoredSuffix>
+  <MP_ResetThisMode>Reset this mode</MP_ResetThisMode>
+
+  <MP_FireMode_ticksBetweenShots>Delay between shots (ticks)</MP_FireMode_ticksBetweenShots>
+  <MP_FireMode_shotsPerBurst_min>Shots per burst (min)</MP_FireMode_shotsPerBurst_min>
+  <MP_FireMode_shotsPerBurst_max>Shots per burst (max)</MP_FireMode_shotsPerBurst_max>
+  <MP_FireMode_ticksBetweenBursts_min>Delay between bursts (min, ticks)</MP_FireMode_ticksBetweenBursts_min>
+  <MP_FireMode_ticksBetweenBursts_max>Delay between bursts (max, ticks)</MP_FireMode_ticksBetweenBursts_max>
+  <MP_FireMode_burstsTillWarmup>Bursts until warm-up</MP_FireMode_burstsTillWarmup>
+  <MP_FireMode_forcedMissRadius>Forced miss radius</MP_FireMode_forcedMissRadius>
+  <MP_FireMode_canMiss>Can miss</MP_FireMode_canMiss>
+  <MP_FireMode_applyShooterAccuracy>Use shooter accuracy</MP_FireMode_applyShooterAccuracy>
+  <MP_FireMode_accuracyTouch>Accuracy — touch</MP_FireMode_accuracyTouch>
+  <MP_FireMode_accuracyShort>Accuracy — short</MP_FireMode_accuracyShort>
+  <MP_FireMode_accuracyMedium>Accuracy — medium</MP_FireMode_accuracyMedium>
+  <MP_FireMode_accuracyLong>Accuracy — long</MP_FireMode_accuracyLong>
+  <MP_FireModeTip_ticksBetweenShots>Ticks between two shots inside the same burst (60 ticks = 1 s). This is what drives the rate of fire.</MP_FireModeTip_ticksBetweenShots>
+  <MP_FireModeTip_shotsPerBurst_min>Lower bound of shots per burst (a random count is rolled between min and max for each burst).</MP_FireModeTip_shotsPerBurst_min>
+  <MP_FireModeTip_shotsPerBurst_max>Upper bound of shots per burst.</MP_FireModeTip_shotsPerBurst_max>
+  <MP_FireModeTip_ticksBetweenBursts_min>Lower bound of the pause between bursts, in ticks.</MP_FireModeTip_ticksBetweenBursts_min>
+  <MP_FireModeTip_ticksBetweenBursts_max>Upper bound of the pause between bursts, in ticks.</MP_FireModeTip_ticksBetweenBursts_max>
+  <MP_FireModeTip_burstsTillWarmup>How many bursts are fired before the warm-up penalty applies again.</MP_FireModeTip_burstsTillWarmup>
+  <MP_FireModeTip_forcedMissRadius>Aim point is scattered within this radius in cells. -1 disables forced misses.</MP_FireModeTip_forcedMissRadius>
+  <MP_FireModeTip_canMiss>Off means every shot hits its aim point (turret-style spread only). No effect when CE ammunition is used.</MP_FireModeTip_canMiss>
+  <MP_FireModeTip_applyShooterAccuracy>On means the shooter's shooting skill modifies accuracy. No effect when CE ammunition is used.</MP_FireModeTip_applyShooterAccuracy>
+  <MP_FireModeTip_accuracyTouch>Hit chance at touch range, 0..1. No effect when CE ammunition is used.</MP_FireModeTip_accuracyTouch>
+  <MP_FireModeTip_accuracyShort>Hit chance at short range, 0..1. No effect when CE ammunition is used.</MP_FireModeTip_accuracyShort>
+  <MP_FireModeTip_accuracyMedium>Hit chance at medium range, 0..1. No effect when CE ammunition is used.</MP_FireModeTip_accuracyMedium>
+  <MP_FireModeTip_accuracyLong>Hit chance at long range, 0..1. No effect when CE ammunition is used.</MP_FireModeTip_accuracyLong>
 
 </LanguageData>

@@ -66,15 +66,63 @@
   <MP_TurretField_minRange>最小射程</MP_TurretField_minRange>
   <MP_TurretField_reloadTimer>装填时间（秒）</MP_TurretField_reloadTimer>
   <MP_TurretField_warmUpTimer>预热时间（秒）</MP_TurretField_warmUpTimer>
+  <MP_TurretField_magazineCapacity>弹匣容量</MP_TurretField_magazineCapacity>
+  <MP_TurretField_rotationSpeed>炮塔转速</MP_TurretField_rotationSpeed>
+  <MP_TurretField_rotationDelta>转向步长</MP_TurretField_rotationDelta>
+  <MP_TurretField_autoSnapTargeting>自动锁定目标</MP_TurretField_autoSnapTargeting>
   <MP_TurretFieldTip_maxRange>能选中/瞄准的最远距离。填 0 表示无限制（内部按 9999 处理）。注意：CE 的投射物判定用硬编码射程，改小它不会让弹丸提前消失，只是打不到更远的目标。</MP_TurretFieldTip_maxRange>
   <MP_TurretFieldTip_minRange>低于这个距离无法开火（近战盲区），0 表示没有近距限制。</MP_TurretFieldTip_minRange>
   <MP_TurretFieldTip_reloadTimer>一次装填耗时（秒），实际 ticks = 该值 × 60，再乘乘员数量曲线。</MP_TurretFieldTip_reloadTimer>
   <MP_TurretFieldTip_warmUpTimer>开火前的预热/瞄准时间（秒）。</MP_TurretFieldTip_warmUpTimer>
+  <MP_TurretFieldTip_magazineCapacity>填 0 表示无限弹匣（信息面板显示 ∞）。其他值是真实弹匣，只有打空后才会进入装填时间。</MP_TurretFieldTip_magazineCapacity>
+  <MP_TurretFieldTip_rotationSpeed>每 tick 能转的角度。越大越能快速对准新目标。</MP_TurretFieldTip_rotationSpeed>
+  <MP_TurretFieldTip_rotationDelta>每 tick 向目标角度靠拢的角度；开启可变瞄准时它就是每步的步长。太小会明显跟不上移动目标。</MP_TurretFieldTip_rotationDelta>
+  <MP_TurretFieldTip_autoSnapTargeting>开启后炮塔会坚持打完当前目标，而不是切换到更近的目标。</MP_TurretFieldTip_autoSnapTargeting>
+
+  <MP_TurretCooldown>过热</MP_TurretCooldown>
+  <MP_TurretCooldownCreated>该炮塔原本没有过热参数。现在修改后导出会补上一个完整的 &lt;cooldown&gt; 节点。</MP_TurretCooldownCreated>
+  <MP_TurretField_heatPerShot>每发产热</MP_TurretField_heatPerShot>
+  <MP_TurretField_dissipationRate>每 tick 散热</MP_TurretField_dissipationRate>
+  <MP_TurretField_dissipationCapMultiplier>散热阈值系数</MP_TurretField_dissipationCapMultiplier>
+  <MP_TurretCooldownTip_heatPerShot>每次开火累积的热量。热量超过上限后炮塔会停火散热。</MP_TurretCooldownTip_heatPerShot>
+  <MP_TurretCooldownTip_dissipationRate>每 tick 散掉的热量（60 ticks = 1 秒），原版默认为 0.25。</MP_TurretCooldownTip_dissipationRate>
+  <MP_TurretCooldownTip_dissipationCapMultiplier>需要散到上限的多少倍才能重新开火（0.5 = 必须降到一半才会继续射击）。</MP_TurretCooldownTip_dissipationCapMultiplier>
 
   <MP_FireModes>开火模式</MP_FireModes>
   <MP_FireModeDefault>默认模式</MP_FireModeDefault>
-  <MP_FireModeInterval>每次开火间隔（ticks）</MP_FireModeInterval>
   <MP_FireModeSummary>每轮 {0} 发 · 轮间隔 {1} ticks · 约 {2} 发/分</MP_FireModeSummary>
-  <MP_FireModeTip_ticksBetweenShots>同一轮内两发之间的间隔（60 ticks = 1 秒）。这个值直接决定射速；改它会整表重写 fireModes（导出时其余字段按当前值原样写回）。</MP_FireModeTip_ticksBetweenShots>
+  <MP_FireModeReadonlyLabel>模式名：{0}</MP_FireModeReadonlyLabel>
+  <MP_FireModeReadonlyTex>模式图标：{0}</MP_FireModeReadonlyTex>
+  <MP_FireModeReadonlyRpm>当前射速：约 {0} 发/分</MP_FireModeReadonlyRpm>
+  <MP_FireModeCEAmmoNote>该炮塔使用 CE 弹药，下方「精度 / 可脱靶 / 使用射手精度」几项不生效。</MP_FireModeCEAmmoNote>
+  <MP_CEIgnoredSuffix>（CE 弹药下无效）</MP_CEIgnoredSuffix>
+  <MP_ResetThisMode>重置此模式</MP_ResetThisMode>
+
+  <MP_FireMode_ticksBetweenShots>每次开火间隔（ticks）</MP_FireMode_ticksBetweenShots>
+  <MP_FireMode_shotsPerBurst_min>每轮发数（下限）</MP_FireMode_shotsPerBurst_min>
+  <MP_FireMode_shotsPerBurst_max>每轮发数（上限）</MP_FireMode_shotsPerBurst_max>
+  <MP_FireMode_ticksBetweenBursts_min>轮间隔（下限，ticks）</MP_FireMode_ticksBetweenBursts_min>
+  <MP_FireMode_ticksBetweenBursts_max>轮间隔（上限，ticks）</MP_FireMode_ticksBetweenBursts_max>
+  <MP_FireMode_burstsTillWarmup>预热前可连射轮数</MP_FireMode_burstsTillWarmup>
+  <MP_FireMode_forcedMissRadius>强制散布半径</MP_FireMode_forcedMissRadius>
+  <MP_FireMode_canMiss>允许脱靶</MP_FireMode_canMiss>
+  <MP_FireMode_applyShooterAccuracy>使用射手精度</MP_FireMode_applyShooterAccuracy>
+  <MP_FireMode_accuracyTouch>精度 — 贴身</MP_FireMode_accuracyTouch>
+  <MP_FireMode_accuracyShort>精度 — 近距</MP_FireMode_accuracyShort>
+  <MP_FireMode_accuracyMedium>精度 — 中距</MP_FireMode_accuracyMedium>
+  <MP_FireMode_accuracyLong>精度 — 远距</MP_FireMode_accuracyLong>
+  <MP_FireModeTip_ticksBetweenShots>同一轮内两发之间的间隔（60 ticks = 1 秒），这个值直接决定射速。</MP_FireModeTip_ticksBetweenShots>
+  <MP_FireModeTip_shotsPerBurst_min>每轮发数的下限（每轮在上下限之间随机取值）。</MP_FireModeTip_shotsPerBurst_min>
+  <MP_FireModeTip_shotsPerBurst_max>每轮发数的上限。</MP_FireModeTip_shotsPerBurst_max>
+  <MP_FireModeTip_ticksBetweenBursts_min>轮与轮之间停顿的下限（ticks）。</MP_FireModeTip_ticksBetweenBursts_min>
+  <MP_FireModeTip_ticksBetweenBursts_max>轮与轮之间停顿的上限（ticks）。</MP_FireModeTip_ticksBetweenBursts_max>
+  <MP_FireModeTip_burstsTillWarmup>连续打多少轮后才会重新触发预热惩罚。</MP_FireModeTip_burstsTillWarmup>
+  <MP_FireModeTip_forcedMissRadius>瞄准点会在该半径（格）内随机偏移；-1 表示不强制脱靶。</MP_FireModeTip_forcedMissRadius>
+  <MP_FireModeTip_canMiss>关闭表示每发都打向瞄准点（只有炮塔自身的散布）。使用 CE 弹药时无效果。</MP_FireModeTip_canMiss>
+  <MP_FireModeTip_applyShooterAccuracy>开启表示射手的射击技能参与精度计算。使用 CE 弹药时无效果。</MP_FireModeTip_applyShooterAccuracy>
+  <MP_FireModeTip_accuracyTouch>贴身距离的命中率，0~1。使用 CE 弹药时无效果。</MP_FireModeTip_accuracyTouch>
+  <MP_FireModeTip_accuracyShort>近距命中率，0~1。使用 CE 弹药时无效果。</MP_FireModeTip_accuracyShort>
+  <MP_FireModeTip_accuracyMedium>中距命中率，0~1。使用 CE 弹药时无效果。</MP_FireModeTip_accuracyMedium>
+  <MP_FireModeTip_accuracyLong>远距命中率，0~1。使用 CE 弹药时无效果。</MP_FireModeTip_accuracyLong>
 
 </LanguageData>

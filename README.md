@@ -20,6 +20,9 @@ Fork of **CE Manual Patcher** by [olkip9-XL](https://github.com/olkip9-XL/Rimwor
 | Component | `components[].armor` → same four stats | Only for components the original mod already defines; a component without an `armor` block gets one added by the exported patch |
 | Component | `components[].health` | Vehicle Framework field, not CE. CE uses `health / 50` as "bulk" armour in the second penetration pass, so this matters for CE too |
 | Turret | projectile def of each turret | Resolved from `CETurretDataDefModExtension.ammoSet` (CE ammo sets) or `VehicleTurretDef.projectile` (resource-fed turrets). The field set follows the projectile's class: CE projectiles get `armorPenetrationSharp/Blunt`, vanilla ones get `armorPenetrationBase` |
+| Turret | `maxRange`, `minRange`, `reloadTimer`, `warmUpTimer`, `magazineCapacity`, `rotationSpeed`, `rotationDelta`, `autoSnapTargeting` | `magazineCapacity = 0` means an unlimited magazine (∞) |
+| Turret | `cooldown` → `heatPerShot`, `dissipationRate`, `dissipationCapMultiplier` | Created on export when the def had no `<cooldown>` block |
+| Fire mode | `ticksBetweenShots`, `shotsPerBurst`, `ticksBetweenBursts`, `burstsTillWarmup`, `forcedMissRadius`, `canMiss`, `applyShooterAccuracy`, `accuracyTouch/Short/Medium/Long` | Per mode entry `fireModes/li[n]`; a turret usually has 1–3 modes. `label` / `texPath` are shown read-only |
 
 Part-level armour **overrides** the vehicle-wide value for that part. Editing is applied
 to the live in-memory `Def`s immediately (visible in the vehicle info panel right away).
@@ -52,7 +55,8 @@ The `CE` folder is only loaded when Combat Extended is active (`LoadFolders.xml`
 
 ## Known limits
 
-- Turret behaviour (`ammoSet` assignment, fire modes, magazine size, ranges, timers) is **not** editable.
+- Turret `ammoSet` assignment, `ammunition` filters and `chargePerAmmoCount` are **not** editable (CE rebuilds them at startup).
+- `accuracy*`, `canMiss` and `applyShooterAccuracy` only matter on the vanilla projectile path; when the turret fires CE ammunition CE resolves accuracy from its own ammo data and these rows do nothing (the UI marks them).
 - Projectile editing changes the projectile def itself, so weapons sharing that projectile are affected too.
 - Vanilla projectiles only get a single flat penetration (`armorPenetrationBase`): no distance falloff and
   no blunt follow-up after deflection. For full CE ballistics the turret has to fire an actual CE projectile.

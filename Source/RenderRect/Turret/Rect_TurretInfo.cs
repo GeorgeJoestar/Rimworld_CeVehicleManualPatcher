@@ -17,9 +17,10 @@ namespace VehicleCeArmorManualPatcher.RenderRect
 {
     /// <summary>
     /// 炮塔详情：
-    /// 1. 炮塔自身参数（射程 / 装填 / 预热）
-    /// 2. 开火模式（每次开火间隔，其他字段只读展示）
-    /// 3. 该炮塔使用的投射物
+    /// 1. 炮塔自身参数（射程 / 装填 / 预热 / 弹匣 / 转速 / 自动索敌）
+    /// 2. 过热（heatPerShot / dissipationRate / dissipationCapMultiplier）
+    /// 3. 开火模式的逐子字段（label / texPath 只读）
+    /// 4. 该炮塔使用的投射物
     /// </summary>
     internal class Rect_TurretInfo : RenderRectBase
     {
@@ -54,6 +55,7 @@ namespace VehicleCeArmorManualPatcher.RenderRect
                 {
                     DrawPath(innerListing);
                     DrawTurretFields(innerListing);
+                    DrawCooldown(innerListing);
                     DrawFireModes(innerListing);
                     DrawProjectiles(innerListing);
                 });
@@ -164,15 +166,62 @@ namespace VehicleCeArmorManualPatcher.RenderRect
             {
                 TurretField localField = field;
                 float current = saveable?.CurrentOrOriginal(localField.Name) ?? localField.Get(curTurret);
+                string tooltip = TipFor("MP_TurretFieldTip_" + localField.Name);
+
+                if (localField.Kind == TurretValueKind.Bool)
+                {
+                    bool flag = current >= 0.5f;
+                    listing.FieldLineOnChange(
+                        localField.Label,
+                        ref flag,
+                        value => EnsureScalars().SetValue(localField.Name, value ? 1f : 0f),
+                        tooltip: tooltip,
+                        indent: 20f);
+                    continue;
+                }
 
                 listing.FieldLineOnChange(
                     localField.Label,
                     ref current,
                     value => EnsureScalars().SetValue(localField.Name, value),
-                    tooltip: TipFor("MP_TurretFieldTip_" + localField.Name),
+                    tooltip: tooltip,
                     indent: 20f,
                     min: 0f,
                     max: 100000f);
+            }
+        }
+
+        /// <summary>
+        /// 过热三字段。原 def 没有 cooldown 节点时会在 live Def 上创建，导出时整节点写入。
+        /// </summary>
+        private void DrawCooldown(Listing_Standard listing)
+        {
+            listing.GapLine(6f);
+            listing.Label("<b>" + "MP_TurretCooldown".Translate() + "</b>");
+            listing.Gap(6f);
+
+            TurretCooldownSaveable saveable = GetCooldown();
+            if (saveable != null && !saveable.OriginalHadCooldown && saveable.HasChange)
+            {
+                Text.Font = GameFont.Tiny;
+                listing.LabelLine("MP_TurretCooldownCreated".Translate(), indent: 20f);
+                Text.Font = GameFont.Small;
+            }
+
+            foreach (TurretField field in CooldownFields.All)
+            {
+                TurretField localField = field;
+                float current = saveable?.CurrentOrOriginal(localField.Name)
+                                ?? localField.Get(curTurret.cooldown ?? new TurretCooldownProperties());
+
+                listing.FieldLineOnChange(
+                    localField.Label,
+                    ref current,
+                    value => EnsureCooldown().SetValue(localField.Name, value),
+                    tooltip: TipFor("MP_TurretCooldownTip_" + localField.Name),
+                    indent: 20f,
+                    min: 0f,
+                    max: 10000f);
             }
         }
 
@@ -188,8 +237,6 @@ namespace VehicleCeArmorManualPatcher.RenderRect
             listing.Label("<b>" + "MP_FireModes".Translate() + "</b>");
             listing.Gap(6f);
 
-            TurretFireModeSaveable saveable = GetFireModes();
-
             for (int i = 0; i < modes.Count; i++)
             {
                 FireMode mode = modes[i];
@@ -202,33 +249,104 @@ namespace VehicleCeArmorManualPatcher.RenderRect
                 int sectionKey = (curTurret.defName + "#fireMode").GetHashCode() + index;
 
                 string title = $"{mode.label ?? "MP_FireModeDefault".Translate()} · " +
-                               "MP_FireModeSummary".Translate(mode.shotsPerBurst.ToString(), mode.ticksBetweenBursts.ToString(), mode.RoundsPerMinute);
+                               "MP_FireModeSummary".Translate(
+                                   mode.shotsPerBurst.ToString(),
+                                   mode.ticksBetweenBursts.ToString(),
+                                   mode.RoundsPerMinute);
 
                 listing.CollapseField(
-                    inner => DrawFireModeRows(inner, mode, index),
+                    inner => DrawFireModeRows(inner, index),
                     title,
                     sectionKey,
                     indent: 20f);
             }
         }
 
-        private void DrawFireModeRows(Listing_Standard listing, FireMode mode, int index)
+        private void DrawFireModeRows(Listing_Standard listing, int index)
         {
-            TurretFireModeSaveable saveable = GetFireModes();
-            int current = saveable?.CurrentOrOriginal(index) ?? mode.ticksBetweenShots;
+            if (curTurret.fireModes == null || index < 0 || index >= curTurret.fireModes.Count)
+            {
+                return;
+            }
 
-            listing.FieldLineOnChange(
-                "MP_FireModeInterval".Translate(),
-                ref current,
-                value => EnsureFireModes().SetValue(index, value),
-                tooltip: TipFor("MP_FireModeTip_ticksBetweenShots"),
-                indent: 20f,
-                min: 1f,
-                max: 9999f);
+            FireMode mode = curTurret.fireModes[index];
+            if (mode == null)
+            {
+                return;
+            }
+
+            TurretFireModeSaveable saveable = GetFireModes();
+            bool ceAmmo = TurretManager.ResolveAmmoSet(curTurret) != null;
+
+            // 只读信息：label / texPath / 当前模式射速
+            Text.Font = GameFont.Tiny;
+            listing.LabelLine("MP_FireModeReadonlyLabel".Translate(mode.label.NullOrEmpty() ? "-" : mode.label), indent: 20f);
+            listing.LabelLine("MP_FireModeReadonlyTex".Translate(mode.texPath.NullOrEmpty() ? "-" : mode.texPath), indent: 20f);
+            listing.LabelLine("MP_FireModeReadonlyRpm".Translate(mode.RoundsPerMinute), indent: 20f);
+            if (ceAmmo)
+            {
+                listing.LabelLine("MP_FireModeCEAmmoNote".Translate(), indent: 20f);
+            }
+            Text.Font = GameFont.Small;
+
+            foreach (FireModeField field in FireModeFields.All)
+            {
+                FireModeField localField = field;
+                string fieldKey = FireModeField.Key(localField);
+                float current = saveable?.CurrentOrOriginal(index, fieldKey) ?? localField.Get(mode);
+
+                TaggedString label = localField.Label;
+                string tooltip = TipFor("MP_FireModeTip_" + fieldKey);
+                if (ceAmmo && FireModeFields.IsCEIgnored(fieldKey))
+                {
+                    label = label + " " + "MP_CEIgnoredSuffix".Translate();
+                }
+
+                if (localField.Kind == TurretValueKind.Bool)
+                {
+                    bool flag = current >= 0.5f;
+                    listing.FieldLineOnChange(
+                        label,
+                        ref flag,
+                        value => EnsureFireModes().SetValue(index, fieldKey, value ? 1f : 0f),
+                        tooltip: tooltip,
+                        indent: 40f);
+                    continue;
+                }
+
+                (float min, float max) = RangeForFireModeField(fieldKey);
+                listing.FieldLineOnChange(
+                    label,
+                    ref current,
+                    value => EnsureFireModes().SetValue(index, fieldKey, value),
+                    tooltip: tooltip,
+                    indent: 40f,
+                    min: min,
+                    max: max);
+            }
 
             Text.Font = GameFont.Tiny;
-            listing.LabelLine("MP_FireModeSummary".Translate(mode.shotsPerBurst.ToString(), mode.ticksBetweenBursts.ToString(), mode.RoundsPerMinute), indent: 20f);
+            listing.ButtonTextLine("", "MP_ResetThisMode".Translate(), () =>
+            {
+                EnsureFireModes()?.RevertIndex(index);
+            }, indent: 20f);
             Text.Font = GameFont.Small;
+        }
+
+        private static (float Min, float Max) RangeForFireModeField(string fieldKey)
+        {
+            return FireModeFields.StripRangeSuffix(fieldKey) switch
+            {
+                "accuracyTouch" => (0f, 1f),
+                "accuracyShort" => (0f, 1f),
+                "accuracyMedium" => (0f, 1f),
+                "accuracyLong" => (0f, 1f),
+                "forcedMissRadius" => (-1f, 100f),
+                "ticksBetweenShots" => (1f, 9999f),
+                "ticksBetweenBursts" => (0f, 9999f),
+                "burstsTillWarmup" => (0f, 999f),
+                _ => (0f, 9999f),
+            };
         }
 
         private void DrawProjectiles(Listing_Standard listing)
@@ -352,6 +470,18 @@ namespace VehicleCeArmorManualPatcher.RenderRect
         private TurretScalarSaveable EnsureScalars()
         {
             return (defManager?.GetPatch(curTurret) as TurretPatch)?.Scalars;
+        }
+
+        private TurretCooldownSaveable GetCooldown()
+        {
+            return defManager != null && defManager.TryGetPatch(curTurret, out PatchBase<VehicleTurretDef> patch) && patch is TurretPatch turretPatch
+                ? turretPatch.Cooldown
+                : null;
+        }
+
+        private TurretCooldownSaveable EnsureCooldown()
+        {
+            return (defManager?.GetPatch(curTurret) as TurretPatch)?.Cooldown;
         }
 
         private TurretFireModeSaveable GetFireModes()

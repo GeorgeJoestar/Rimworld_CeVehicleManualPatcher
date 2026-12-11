@@ -1,26 +1,34 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Xml;
+using UnityEngine;
 using VehicleCeArmorManualPatcher.Misc;
 using VehicleCeArmorManualPatcher.Saveable;
 using Vehicles;
 using Verse;
+using FireMode = Vehicles.FireMode;
 
 namespace VehicleCeArmorManualPatcher.Patch
 {
     /// <summary>
-    /// 炮塔 patch：射程 / 最小射程 / 装填时间 / 预热时间（标量）
-    /// 以及开火模式的「每次开火间隔」（整表重写 fireModes，避免继承与索引问题）。
+    /// 炮塔 patch：
+    /// 1) 标量（射程 / 装填 / 预热 / 弹匣 / 转速 / 自动索敌）
+    /// 2) 开火模式的逐子字段（每次开火间隔、每轮发数、轮间隔、精度…）
+    /// 3) 过热（cooldown）三字段
+    /// 全部走 Conditional 逐字段导出；只有整节点缺失时才一次性写全量。
     /// </summary>
     internal class TurretPatch : PatchBase<VehicleTurretDef>
     {
         private TurretScalarSaveable scalars;
         private TurretFireModeSaveable fireModes;
+        private TurretCooldownSaveable cooldown;
 
         public override string PatchName => "Turret";
 
         internal TurretScalarSaveable Scalars => scalars;
         internal TurretFireModeSaveable FireModes => fireModes;
+        internal TurretCooldownSaveable Cooldown => cooldown;
 
         public TurretPatch() { }
 
@@ -31,6 +39,7 @@ namespace VehicleCeArmorManualPatcher.Patch
             {
                 scalars = new TurretScalarSaveable(def);
                 fireModes = new TurretFireModeSaveable(def);
+                cooldown = new TurretCooldownSaveable(def);
             }
         }
 
@@ -39,6 +48,7 @@ namespace VehicleCeArmorManualPatcher.Patch
             base.ExposeData();
             Scribe_Deep.Look(ref scalars, "turretScalars");
             Scribe_Deep.Look(ref fireModes, "turretFireModes");
+            Scribe_Deep.Look(ref cooldown, "turretCooldown");
         }
 
         public override void PostLoadInit()
@@ -65,18 +75,30 @@ namespace VehicleCeArmorManualPatcher.Patch
             {
                 fireModes.PostLoadInit(targetDef);
             }
+
+            if (cooldown == null)
+            {
+                cooldown = new TurretCooldownSaveable(targetDef);
+            }
+            else
+            {
+                cooldown.PostLoadInit(targetDef);
+            }
         }
 
         public override void Reset()
         {
             scalars?.Reset();
             fireModes?.Reset();
+            cooldown?.Reset();
         }
 
         protected override bool ShouldExport()
         {
             return targetDef != null
-                   && ((scalars != null && scalars.HasChange) || (fireModes != null && fireModes.HasChange));
+                   && ((scalars != null && scalars.HasChange)
+                       || (fireModes != null && fireModes.HasChange)
+                       || (cooldown != null && cooldown.HasChange));
         }
 
         protected override void MakePatch(XmlDocument xmlDoc, XmlElement root)
@@ -86,13 +108,13 @@ namespace VehicleCeArmorManualPatcher.Patch
 
             if (scalars != null && scalars.HasChange)
             {
-                foreach (var pair in scalars.ChangedValues())
+                foreach (KeyValuePair<string, float> pair in scalars.ChangedValues())
                 {
                     root.AppendChild(XmlUtility.PatchReplaceValue(
                         xmlDoc,
                         baseXPath,
                         pair.Key,
-                        pair.Value.ToString(CultureInfo.InvariantCulture)));
+                        FormatScalar(pair.Key, pair.Value)));
                 }
             }
 
@@ -100,13 +122,66 @@ namespace VehicleCeArmorManualPatcher.Patch
             {
                 AppendFireModes(xmlDoc, root, baseXPath);
             }
+
+            if (cooldown != null && cooldown.HasChange)
+            {
+                AppendCooldown(xmlDoc, root, baseXPath);
+            }
         }
 
+        // ------------------------------------------------------------ fireModes
+
         /// <summary>
-        /// 整表重写 fireModes：原 def 可能靠 ParentName 继承、或用了 spreadRadius 这类别名，
-        /// 逐字段 conditional 会有命中不到的风险，所以这里直接序列化当前 live 列表。
+        /// 逐字段导出。先给整个 fireModes 节点做一次兜底（缺失时写全量，且用 live 值），
+        /// 之后的逐字段 Conditional 在两种情况下都能命中，不会产生 patch 失败日志。
         /// </summary>
         private void AppendFireModes(XmlDocument xmlDoc, XmlElement root, string baseXPath)
+        {
+            root.AppendChild(XmlUtility.PatchConditional(
+                xmlDoc,
+                $"{baseXPath}/fireModes",
+                null,
+                XmlUtility.PatchAdd(xmlDoc, baseXPath, SerializeFireModes(xmlDoc), "nomatch")));
+
+            foreach (int index in fireModes.ChangedIndexes().OrderBy(x => x))
+            {
+                if (targetDef.fireModes == null || index < 0 || index >= targetDef.fireModes.Count)
+                {
+                    continue;
+                }
+
+                FireMode mode = targetDef.fireModes[index];
+                if (mode == null)
+                {
+                    continue;
+                }
+
+                string liXPath = $"{baseXPath}/fireModes/li[{index + 1}]";
+
+                // IntRange 的 .min/.max 合并成一次写入
+                HashSet<string> rangeNames = new HashSet<string>();
+                foreach (var change in fireModes.ChangedValues().Where(x => x.Index == index))
+                {
+                    string fieldKey = change.FieldKey;
+                    string nodeName = FireModeFields.XmlName(fieldKey);
+                    if (FireModeFields.StripRangeSuffix(fieldKey) != fieldKey)
+                    {
+                        if (!rangeNames.Add(nodeName))
+                        {
+                            continue;
+                        }
+                    }
+
+                    root.AppendChild(XmlUtility.PatchReplaceValue(
+                        xmlDoc,
+                        liXPath,
+                        nodeName,
+                        FireModeFields.XmlValue(fieldKey, mode)));
+                }
+            }
+        }
+
+        private XmlElement SerializeFireModes(XmlDocument xmlDoc)
         {
             XmlElement valueElement = xmlDoc.CreateElement("fireModes");
 
@@ -143,10 +218,55 @@ namespace VehicleCeArmorManualPatcher.Patch
                 valueElement.AppendChild(li);
             }
 
-            XmlElement matchElement = XmlUtility.PatchReplace(xmlDoc, $"{baseXPath}/fireModes", valueElement, "match");
-            XmlElement noMatchElement = XmlUtility.PatchAdd(xmlDoc, baseXPath, valueElement, "nomatch");
+            return valueElement;
+        }
 
-            root.AppendChild(XmlUtility.PatchConditional(xmlDoc, $"{baseXPath}/fireModes", matchElement, noMatchElement));
+        // ------------------------------------------------------------ cooldown
+
+        private void AppendCooldown(XmlDocument xmlDoc, XmlElement root, string baseXPath)
+        {
+            XmlElement valueElement = xmlDoc.CreateElement("cooldown");
+            foreach (TurretField field in CooldownFields.All)
+            {
+                XmlUtility.AddChildElement(
+                    xmlDoc,
+                    valueElement,
+                    field.Name,
+                    field.Get(targetDef.cooldown).ToString("0.####", CultureInfo.InvariantCulture));
+            }
+
+            root.AppendChild(XmlUtility.PatchConditional(
+                xmlDoc,
+                $"{baseXPath}/cooldown",
+                null,
+                XmlUtility.PatchAdd(xmlDoc, baseXPath, valueElement, "nomatch")));
+
+            foreach (KeyValuePair<string, float> pair in cooldown.ChangedValues())
+            {
+                root.AppendChild(XmlUtility.PatchReplaceValue(
+                    xmlDoc,
+                    $"{baseXPath}/cooldown",
+                    pair.Key,
+                    pair.Value.ToString("0.####", CultureInfo.InvariantCulture)));
+            }
+        }
+
+        // ------------------------------------------------------------ 格式化
+
+        private static string FormatScalar(string fieldName, float value)
+        {
+            TurretField field = TurretFields.Find(fieldName);
+            if (field == null)
+            {
+                return value.ToString("0.####", CultureInfo.InvariantCulture);
+            }
+
+            return field.Kind switch
+            {
+                TurretValueKind.Bool => value >= 0.5f ? "true" : "false",
+                TurretValueKind.Int => Mathf.RoundToInt(value).ToString(CultureInfo.InvariantCulture),
+                _ => value.ToString("0.####", CultureInfo.InvariantCulture),
+            };
         }
     }
 }

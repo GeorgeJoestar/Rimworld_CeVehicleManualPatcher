@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>CE Vehicle Armor Manual Patcher / CE载具护甲手动补丁</name>
+  <name>CE Vehicle Armor and Projectile Manual Patcher / CE载具护甲与投射物手动补丁</name>
   <author>George Joestar (fork of CE Manual Patcher by olkip9-XL)</author>
   <packageId>georgejoestar.vehiclecearmormanualpatcher</packageId>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
   <description>
-    In-game editor for Combat Extended vehicle armour in Vehicle Framework:
-    vehicle-wide statBases (sharp/blunt/heat/electric) plus per-component armour
-    and component HP. Writes standard CE compatible XML patches you can ship as
-    your own patch mod.
+    In-game editor for Combat Extended vehicles (Vehicle Framework):
+    vehicle-wide statBases (sharp/blunt/heat/electric), per-component armour and
+    component HP, plus the projectiles fired by turrets (penetration, damage,
+    speed, blast) for both CE and vanilla projectile defs.
+    Writes standard CE compatible XML patches you can ship as your own patch mod.
 
+    VE：CE 载具护甲与投射物手动补丁
     Fork of CE Manual Patcher by olkip9-XL (LotusLand on Steam), GPLv3.
     Source: https://github.com/GeorgeJoestar/Rimworld_CeArmorManualPatcher
   </description>
